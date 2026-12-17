@@ -1,8 +1,136 @@
 <!doctype html>
 <html lang="nl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Showroom</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:80px auto;padding:0 20px">
-<h1>Showroom</h1>
-<p>Hier komt straks je eigen showroom. Komt eraan.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showroom van Esther KD</title>
+<meta name="description" content="Showroom van Esther KD, Marketing Manager bij Konijnendijk Mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=REM:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zwart: #000;
+    --donker: #221f1f;
+    --wit: #fff;
+    --band: #e6e6e6;
+    --accent: #0f4c5c;
+    --lijn: #d9d9d9;
+    --zacht: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "REM", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--zwart);
+    background: var(--wit);
+  }
+  .band {
+    background: var(--band);
+    text-align: center;
+    padding: 8px 16px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .merk {
+    background: var(--zwart);
+    color: var(--wit);
+    padding: 10px 18px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  nav a {
+    margin-left: 24px;
+    color: var(--zwart);
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+  nav a.actief { color: var(--accent); font-weight: 700; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 64px; }
+  .intro { padding: 40px 0 32px; border-bottom: 1px solid var(--lijn); }
+  h1 { font-size: 42px; line-height: 1.15; margin: 0 0 12px; font-weight: 700; }
+  .rol { font-size: 18px; margin: 0 0 4px; font-weight: 700; }
+  .tekst { color: var(--zacht); margin: 0; max-width: 560px; }
+  h2 {
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin: 40px 0 4px;
+  }
+  .aantal { color: var(--zacht); font-weight: 400; font-size: 13px; }
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .tool {
+    border: 1px solid var(--lijn);
+    min-height: 160px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tool .naam { font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; }
+  .tool .status {
+    align-self: flex-start;
+    background: var(--donker);
+    color: var(--wit);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 6px 14px;
+  }
+  footer { border-top: 1px solid var(--lijn); padding: 20px; text-align: center; color: var(--zacht); font-size: 12px; }
+  @media (max-width: 600px) {
+    h1 { font-size: 32px; }
+    nav a { margin: 0 16px 0 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="band">Showroom &middot; wat ik bouw met AI</div>
+  <header>
+    <div class="merk">Esther KD</div>
+    <nav>
+      <a class="actief" href="#over">Over mij</a>
+      <a href="#tools">Tools</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" id="over">
+      <h1>Showroom van Esther KD</h1>
+      <p class="rol">Marketing Manager, Konijnendijk Mode</p>
+      <p class="tekst">Op deze pagina laat ik zien wat ik bouw in de Claude Code-sessies van de AI Mode Alliance. Elke tool die ik maak, komt hier te staan.</p>
+    </section>
+
+    <section id="tools">
+      <h2>Mijn tools <span class="aantal">(nog geen tools)</span></h2>
+      <div class="tools">
+        <div class="tool"><span class="naam">Tool 1</span><span class="status">Volgt</span></div>
+        <div class="tool"><span class="naam">Tool 2</span><span class="status">Volgt</span></div>
+        <div class="tool"><span class="naam">Tool 3</span><span class="status">Volgt</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Showroom van Esther KD &middot; Konijnendijk Mode</footer>
 </body>
 </html>
