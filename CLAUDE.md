@@ -119,3 +119,18 @@ Liever niet verhuizen maar een kopie? Een fork houdt de geschiedenis, maar blijf
 ## Waar we gebleven zijn
 
 (Hier schrijft Claude aan het eind van elke sessie op wat er gebouwd is, waar de deelnemer gebleven is en wat de volgende stap is.)
+
+### 17 december 2026
+
+- Het wachtwoord op de tools staat (`TOOL_WACHTWOORD`) en is getest: de voorpagina is open, `/tools/` geeft zonder wachtwoord 401. Adres: https://showroom-esther.ai-mode-alliance.workers.dev
+- Esther werkt met **echte gegevens** (niet verzonnen). Konijnendijk Mode vindt dat goed. Werkwijze: een export kiezen in de browser (voorkeur 1), niets in GitHub of Cloudflare. Echte bestanden blijven in de Downloads-map of in `prive/`.
+- Plan voor het **marketingdashboard** (map `public/tools/marketingdashboard/`, nog niet gebouwd; het scherm volgt in de volgende stap):
+  - Eén scherm met weekcijfers; week kiezen, filteren per kanaal, vergelijken met de week ervoor en dezelfde week vorig jaar. Wat opvalt (meer dan 10% afwijking t.o.v. de week ervoor, goed of slecht) staat bovenaan.
+  - Eerst te zien: omzet webshop van de gekozen week (met dezelfde week vorig jaar), totale omzet van het jaar, aantal bezoekers, aankopen per kanaal, opbrengst advertenties, opbrengst affiliates, groei in volgers per social kanaal.
+  - Systemen: NextChapter (webshop/OMS), Analytics en TritonX (bezoekers), Google Ads, Meta (FB/IG), TikTok, YouTube (advertenties), Copernica (nieuwsbrieven), Instagram, Facebook, TikTok, Pinterest, LinkedIn (social).
+  - Alles via exports (Excel/csv); een koppeling met een leessleutel komt eventueel later, per systeem.
+- NextChapter-orderexport (xlsx, kolommen o.a. Ordernummer, Datum `dd-MM-jjjj uu:mm:ss` als tekst, Totaal, BTW, Totaal retour, Orderstatus, Affiliate, Device). Regels: orderstatus "Wacht op betaling", "Geannuleerd" en "Verwijderd" niet meetellen; Retour, Retour (gedeeltelijk), Refund (gedeeltelijk) en "Wacht op verzending" wel (retouren worden elders bijgewerkt). Kanaal komt uit de kolom Affiliate (channable, chatgpt.com, copernica nieuwsbrief, handoff, ig, mailchimp; leeg = "Overig/direct"). De kolom Channel is altijd dezelfde waarde en telt niet.
+- Klantgegevens (Klantnummer, namen, adressen) zijn niet nodig; het dashboard gebruikt alleen aantallen en bedragen.
+- Verzonnen testbestand met dezelfde kolommen: `public/tools/marketingdashboard/VOORBEELDGEGEVENS-verzonnen-orders.csv` (puntkomma-gescheiden csv).
+- Nog open: hoe ver de echte export terugloopt (voor de vergelijking met vorig jaar is ruim een jaar nodig); exportbestanden van Analytics/TritonX, advertentieplatformen, Copernica en social media; een xlsx-bestand lezen in de browser vraagt een klein leesprogramma (bibliotheek) in `public/`, dat moet Esther eerst goedkeuren.
+- Aan het eind: Esther vertellen dat ze de showroom naar haar eigen organisatie kan verhuizen en wat ze daarvoor nodig heeft (zie Je showroom verhuizen).
