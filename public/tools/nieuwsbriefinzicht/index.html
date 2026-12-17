@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nieuwsbrief-inzicht | Showroom van Esther KD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=REM:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --zwart:#000; --donker:#221f1f; --wit:#fff; --band:#e6e6e6; --accent:#0f4c5c; --lijn:#d9d9d9; --zacht:#6b6b6b; --goed:#1d6b3a; --licht:#f6f6f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"REM",sans-serif; font-size:14px; line-height:1.6; color:var(--zwart); background:var(--wit); }
+  header { max-width:1100px; margin:0 auto; padding:24px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  a.merk { background:var(--zwart); color:var(--wit); padding:10px 18px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; }
+  header a.terug { color:var(--zwart); text-decoration:none; text-transform:uppercase; font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:0 20px 64px; }
+  h1 { font-size:34px; line-height:1.15; margin:8px 0 8px; }
+  h2 { font-size:16px; text-transform:uppercase; letter-spacing:.04em; margin:36px 0 10px; }
+  .intro { color:var(--zacht); max-width:680px; margin:0 0 20px; }
+  .veilig { background:var(--licht); border-left:4px solid var(--accent); padding:10px 14px; margin:0 0 20px; font-size:13px; }
+  .kiezen { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-bottom:16px; }
+  .veld { border:1px solid var(--lijn); padding:14px; }
+  .veld label, .filters label { display:block; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .veld .klein { color:var(--zacht); font-size:12px; margin-top:6px; }
+  .veld .status { font-size:12px; margin-top:6px; font-weight:700; }
+  .ok { color:var(--goed); } .mis { color:#a33; }
+  .filters { display:flex; gap:16px; flex-wrap:wrap; margin:16px 0; }
+  .filters div { min-width:200px; }
+  select, input[type=file] { font:inherit; width:100%; padding:8px; border:1px solid var(--lijn); background:var(--wit); }
+  .kaarten { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-top:8px; }
+  .kaart { border:1px solid var(--lijn); padding:18px; min-height:150px; }
+  .kaart.beste { background:var(--donker); color:var(--wit); border-color:var(--donker); }
+  .kaart .titel { font-size:12px; text-transform:uppercase; letter-spacing:.04em; font-weight:700; opacity:.85; }
+  .kaart .groot { font-size:26px; font-weight:700; line-height:1.2; margin:8px 0 4px; word-break:break-word; }
+  .kaart .uitleg { font-size:12.5px; opacity:.85; }
+  .kaart.leeg { border-style:dashed; color:var(--zacht); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--lijn); }
+  th:first-child, td:first-child, th.l, td.l { text-align:left; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; background:var(--licht); }
+  tr.top td { font-weight:700; background:#fbfbf0; }
+  .scroll { overflow-x:auto; }
+  .leegtekst { color:var(--zacht); padding:24px 0; }
+  .gegevens td, .gegevens th { text-align:left; vertical-align:top; }
+  code { background:var(--licht); padding:1px 5px; font-size:12px; }
+  .waarschuwing { color:#8a5a00; font-size:12.5px; margin-top:8px; }
+  footer { border-top:1px solid var(--lijn); padding:20px; text-align:center; color:var(--zacht); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="merk" href="/">Esther KD</a>
+  <a class="terug" href="/">&larr; Terug naar de showroom</a>
+</header>
+
+<main>
+  <h1>Nieuwsbrief-inzicht</h1>
+  <p class="intro">Kies je twee exports. Het scherm laat zien welke nieuwsbrief het beste deed, hoeveel er is verkocht, welke link het meest werd aangeklikt en hoeveel mensen zich uitschreven.</p>
+  <p class="veilig">Je bestanden worden alleen in je eigen browser gelezen. Ze gaan niet naar GitHub, Cloudflare of een andere plek, en na het sluiten van dit tabblad is alles weg.</p>
+
+  <div class="kiezen">
+    <div class="veld">
+      <label for="f-cop">1. Copernica-export (mailingresults)</label>
+      <input type="file" id="f-cop" accept=".csv,text/csv">
+      <div class="klein">Copernica: Resultaten, Verzonden mailings, Resultaten exporteren.</div>
+      <div class="status" id="s-cop"></div>
+    </div>
+    <div class="veld">
+      <label for="f-ga">2. Google Analytics-export</label>
+      <input type="file" id="f-ga" accept=".csv,text/csv">
+      <div class="klein">Verkenning "Nieuwsbrieven showroom", export als csv.</div>
+      <div class="status" id="s-ga"></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div><label for="maand">Maand</label><select id="maand"><option>Kies eerst een bestand</option></select></div>
+    <div><label for="basis">Beste nieuwsbrief op basis van</label>
+      <select id="basis">
+        <option value="kliks">Unieke kliks</option>
+        <option value="aankopen">Aantal aankopen</option>
+        <option value="omzet">Omzet</option>
+        <option value="opens">Unieke opens</option>
+        <option value="uitschr">Minste uitschrijvingen</option>
+      </select></div>
+    <div><label for="groep">Doelgroep</label>
+      <select id="groep"><option value="">Alle</option><option>Algemeen</option><option>Dames</option><option>Heren</option><option>Overig</option></select></div>
+  </div>
+
+  <div id="uitkomst"><p class="leegtekst">Kies hierboven eerst je Copernica-export. Met het Analytics-bestand erbij zie je ook de verkopen.</p></div>
+
+  <h2>Welke gegevens gebruikt dit scherm?</h2>
+  <p class="intro">Links wat je op het scherm ziet, rechts hoe het in het systeem heet waar het vandaan komt. Zeg wat bij jullie anders heet of ontbreekt, dan pas ik het scherm aan.</p>
+  <div class="scroll">
+  <table class="gegevens">
+    <thead><tr><th>Op het scherm</th><th>Systeem</th><th>Heet daar</th><th>Opmerking</th></tr></thead>
+    <tbody>
+      <tr><td>Naam van de nieuwsbrief</td><td>Copernica en Google Analytics</td><td><code>TemplateName</code> (Copernica), <code>Sessiecampagne</code> (Analytics)</td><td>Bijvoorbeeld "20261203 - Algemeen". Zo worden de twee bestanden aan elkaar gekoppeld.</td></tr>
+      <tr><td>Doelgroep (Algemeen, Dames, Heren)</td><td>Copernica</td><td>Staat in de naam van de nieuwsbrief</td><td>Geen apart veld. "Mannen" in de naam telt als Heren.</td></tr>
+      <tr><td>Verzonden aan</td><td>Copernica</td><td><code>Destinations</code></td><td>Per nieuwsbrief tellen we alleen de grootste verzending. Testmails naar interne adressen tellen niet mee.</td></tr>
+      <tr><td>Unieke opens</td><td>Copernica</td><td><code>Impressions unique</code></td><td>Opens zijn niet helemaal betrouwbaar, omdat mailprogramma's plaatjes soms zelf laden.</td></tr>
+      <tr><td>Unieke kliks</td><td>Copernica</td><td><code>Clicks unique</code></td><td>Het aantal mensen dat klikte, niet het aantal kliks.</td></tr>
+      <tr><td>Uitschrijvingen</td><td>Copernica</td><td><code>Unsubscribes total</code></td><td></td></tr>
+      <tr><td>Aantal aankopen</td><td>Google Analytics</td><td><code>Transacties</code></td><td>Alleen bron "copernica nieuwsbrief". Zit niet in het standaardrapport, wel in jouw verkenning.</td></tr>
+      <tr><td>Omzet</td><td>Google Analytics</td><td><code>Totale inkomsten</code></td><td>Omzet die Analytics aan de nieuwsbrief toeschrijft.</td></tr>
+      <tr><td>Bezoeken</td><td>Google Analytics</td><td><code>Sessies</code></td><td></td></tr>
+      <tr><td>Beste link</td><td>Copernica</td><td>Niet in de export</td><td><strong>Ontbreekt.</strong> Komt later met een vaste koppeling met Copernica.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+<footer>Showroom van Esther KD &middot; Konijnendijk Mode</footer>
+
+<script>
+(function () {
+  var cop = null;   // lijst nieuwsbrieven uit Copernica
+  var ga = null;    // map naam -> {aankopen, omzet, sessies}
+  var heeftTransacties = false;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function nl(n) { return Number(n).toLocaleString("nl-NL", { maximumFractionDigits: 0 }); }
+  function euro(n) { return Number(n).toLocaleString("nl-NL", { style: "currency", currency: "EUR" }); }
+  function proc(n) { return Number(n).toLocaleString("nl-NL", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + "%"; }
+  function getal(s) { var n = parseFloat(String(s == null ? "" : s).replace(",", ".")); return isNaN(n) ? 0 : n; }
+
+  function parseCsv(tekst, scheiding) {
+    var rijen = [], rij = [], veld = "", inQ = false;
+    tekst = tekst.replace(/^﻿/, "");
+    for (var i = 0; i < tekst.length; i++) {
+      var c = tekst[i];
+      if (inQ) {
+        if (c === '"') { if (tekst[i + 1] === '"') { veld += '"'; i++; } else inQ = false; }
+        else veld += c;
+      } else if (c === '"') inQ = true;
+      else if (c === scheiding) { rij.push(veld); veld = ""; }
+      else if (c === "\n") { rij.push(veld); rijen.push(rij); rij = []; veld = ""; }
+      else if (c !== "\r") veld += c;
+    }
+    if (veld !== "" || rij.length) { rij.push(veld); rijen.push(rij); }
+    return rijen;
+  }
+
+  function groepVan(naam) {
+    if (/dames/i.test(naam)) return "Dames";
+    if (/heren|mannen|men'?s/i.test(naam)) return "Heren";
+    if (/algemeen/i.test(naam)) return "Algemeen";
+    return "Overig";
+  }
+  function sleutel(naam) { return String(naam).trim().toLowerCase(); }
+
+  function leesCopernica(tekst) {
+    var rijen = parseCsv(tekst, ";");
+    if (!rijen.length) throw new Error("Het bestand is leeg.");
+    var kop = rijen[0], idx = {};
+    kop.forEach(function (k, i) { idx[k.trim()] = i; });
+    ["TemplateName", "Destinations", "Impressions unique", "Clicks unique", "Unsubscribes total"].forEach(function (k) {
+      if (!(k in idx)) throw new Error('De kolom "' + k + '" ontbreekt. Is dit wel de Copernica-export?');
+    });
+    var perNaam = {};
+    rijen.slice(1).forEach(function (r) {
+      var naam = (r[idx.TemplateName] || "").trim();
+      var m = /^(\d{4})(\d{2})(\d{2})\b/.exec(naam);
+      if (!m) return;
+      var dest = getal(r[idx.Destinations]);
+      var huidig = perNaam[sleutel(naam)];
+      if (huidig && huidig.verzonden >= dest) return;
+      perNaam[sleutel(naam)] = {
+        naam: naam, maand: m[1] + "-" + m[2], datum: m[1] + "-" + m[2] + "-" + m[3],
+        groep: groepVan(naam), verzonden: dest,
+        opens: getal(r[idx["Impressions unique"]]), kliks: getal(r[idx["Clicks unique"]]),
+        uitschr: getal(r[idx["Unsubscribes total"]])
+      };
+    });
+    // testmails (heel weinig ontvangers) niet meetellen
+    return Object.keys(perNaam).map(function (k) { return perNaam[k]; }).filter(function (n) { return n.verzonden >= 100; });
+  }
+
+  function leesAnalytics(tekst) {
+    var regels = tekst.replace(/^﻿/, "").split(/\r?\n/).filter(function (l) { return l && l[0] !== "#"; });
+    var rijen = parseCsv(regels.join("\n"), ",");
+    if (!rijen.length) throw new Error("Het bestand is leeg.");
+    var kop = rijen[0], idx = {};
+    kop.forEach(function (k, i) { idx[k.trim()] = i; });
+    ["Sessiecampagne", "Totale inkomsten"].forEach(function (k) {
+      if (!(k in idx)) throw new Error('De kolom "' + k + '" ontbreekt. Is dit wel de Analytics-export?');
+    });
+    var kaart = {}, metTrans = ("Transacties" in idx);
+    rijen.slice(1).forEach(function (r) {
+      if ("Sessiebron" in idx && !/copernica nieuwsbrief/i.test(r[idx.Sessiebron] || "")) return;
+      var naam = (r[idx.Sessiecampagne] || "").trim();
+      if (!naam) return;
+      var k = sleutel(naam);
+      if (!kaart[k]) kaart[k] = { aankopen: 0, omzet: 0, sessies: 0 };
+      kaart[k].aankopen += metTrans ? getal(r[idx.Transacties]) : 0;
+      kaart[k].omzet += getal(r[idx["Totale inkomsten"]]);
+      kaart[k].sessies += ("Sessies" in idx) ? getal(r[idx.Sessies]) : 0;
+    });
+    return { kaart: kaart, metTrans: metTrans };
+  }
+
+  function lees(input, status, functie, klaar) {
+    var f = input.files[0];
+    if (!f) return;
+    status.className = "status"; status.textContent = "Bezig met lezen...";
+    f.text().then(function (t) {
+      try { klaar(functie(t)); status.className = "status ok"; status.textContent = "Gelezen: " + f.name; }
+      catch (e) { status.className = "status mis"; status.textContent = e.message; }
+      toon();
+    });
+  }
+
+  document.getElementById("f-cop").addEventListener("change", function (e) {
+    lees(e.target, document.getElementById("s-cop"), leesCopernica, function (r) { cop = r; vulMaanden(); });
+  });
+  document.getElementById("f-ga").addEventListener("change", function (e) {
+    lees(e.target, document.getElementById("s-ga"), leesAnalytics, function (r) { ga = r.kaart; heeftTransacties = r.metTrans; });
+  });
+  ["maand", "basis", "groep"].forEach(function (id) { document.getElementById(id).addEventListener("change", toon); });
+
+  var MAANDEN = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+  function maandNaam(m) { var d = m.split("-"); return MAANDEN[+d[1] - 1] + " " + d[0]; }
+
+  function vulMaanden() {
+    var tel = {};
+    cop.forEach(function (n) { tel[n.maand] = (tel[n.maand] || 0) + 1; });
+    var maanden = Object.keys(tel).sort().reverse();
+    var beste = maanden.slice().sort(function (a, b) { return tel[b] - tel[a] || (a < b ? 1 : -1); })[0];
+    var sel = document.getElementById("maand");
+    sel.innerHTML = maanden.map(function (m) { return '<option value="' + esc(m) + '">' + esc(maandNaam(m)) + " (" + tel[m] + " nieuwsbrieven)</option>"; }).join("");
+    if (beste) sel.value = beste;
+  }
+
+  function gegevensBij(n) {
+    var g = ga ? ga[sleutel(n.naam)] : null;
+    return { aankopen: g ? g.aankopen : null, omzet: g ? g.omzet : null, sessies: g ? g.sessies : null, inGa: !!g };
+  }
+
+  function toon() {
+    var uit = document.getElementById("uitkomst");
+    if (!cop) return;
+    var maand = document.getElementById("maand").value;
+    var basis = document.getElementById("basis").value;
+    var groep = document.getElementById("groep").value;
+    var lijst = cop.filter(function (n) { return n.maand === maand && (!groep || n.groep === groep); })
+      .map(function (n) { var x = gegevensBij(n); return Object.assign({}, n, x); });
+    if (!lijst.length) { uit.innerHTML = '<p class="leegtekst">Geen nieuwsbrieven gevonden voor deze keuze.</p>'; return; }
+
+    function waarde(n) {
+      switch (basis) {
+        case "aankopen": return n.aankopen == null ? -1 : n.aankopen;
+        case "omzet": return n.omzet == null ? -1 : n.omzet;
+        case "opens": return n.opens;
+        case "uitschr": return -n.uitschr;
+        default: return n.kliks;
+      }
+    }
+    function uitleg(n) {
+      switch (basis) {
+        case "aankopen": return n.aankopen == null ? "geen gegevens" : nl(n.aankopen) + " aankopen";
+        case "omzet": return n.omzet == null ? "geen gegevens" : euro(n.omzet);
+        case "opens": return nl(n.opens) + " unieke opens";
+        case "uitschr": return nl(n.uitschr) + " uitschrijvingen";
+        default: return nl(n.kliks) + " unieke kliks";
+      }
+    }
+    var gesorteerd = lijst.slice().sort(function (a, b) {
+      return waarde(b) - waarde(a) || b.kliks - a.kliks || (a.naam < b.naam ? -1 : 1);
+    });
+    var bestN = gesorteerd[0];
+    var basisNodig = (basis === "aankopen" || basis === "omzet");
+    var geenGa = basisNodig && !ga;
+
+    var totUit = lijst.reduce(function (s, n) { return s + n.uitschr; }, 0);
+    var minUit = lijst.slice().sort(function (a, b) { return b.uitschr - a.uitschr; })[0];
+    var kliksTop = lijst.slice().sort(function (a, b) { return b.kliks - a.kliks; })[0];
+    var metGa = lijst.filter(function (n) { return n.inGa; });
+    var totAank = metGa.reduce(function (s, n) { return s + n.aankopen; }, 0);
+    var totOmz = metGa.reduce(function (s, n) { return s + n.omzet; }, 0);
+
+    var h = '<h2>' + esc(maandNaam(maand)) + (groep ? " &middot; " + esc(groep) : "") + '</h2><div class="kaarten">';
+    h += '<div class="kaart beste"><div class="titel">Beste nieuwsbrief</div><div class="groot">' +
+      (geenGa ? "Kies eerst het Analytics-bestand" : esc(bestN.naam)) + '</div><div class="uitleg">' +
+      (geenGa ? "Voor aankopen en omzet is dat bestand nodig." : "Op basis van: " + esc(uitleg(bestN))) + '</div></div>';
+
+    if (ga && heeftTransacties) {
+      h += '<div class="kaart"><div class="titel">Verkopen uit de nieuwsbrief</div><div class="groot">' + nl(totAank) + ' aankopen</div><div class="uitleg">' + esc(euro(totOmz)) + ' omzet in ' + esc(maandNaam(maand)) +
+        (metGa.length < lijst.length ? '<div class="waarschuwing">' + (lijst.length - metGa.length) + " van " + lijst.length + " nieuwsbrieven staan niet in het Analytics-bestand.</div>" : "") + '</div></div>';
+    } else if (ga && !heeftTransacties) {
+      h += '<div class="kaart leeg"><div class="titel">Verkopen uit de nieuwsbrief</div><div class="groot">Geen aantal aankopen</div><div class="uitleg">In dit Analytics-bestand staat de kolom "Transacties" niet. Gebruik de export uit je verkenning "Nieuwsbrieven showroom".</div></div>';
+    } else {
+      h += '<div class="kaart leeg"><div class="titel">Verkopen uit de nieuwsbrief</div><div class="groot">Geen gegevens</div><div class="uitleg">Kies het Analytics-bestand om verkopen te zien.</div></div>';
+    }
+
+    h += '<div class="kaart"><div class="titel">Uitschrijvingen</div><div class="groot">' + nl(totUit) + '</div><div class="uitleg">Meeste bij ' + esc(minUit.naam) + ' (' + nl(minUit.uitschr) + ')</div></div>';
+    h += '<div class="kaart"><div class="titel">Meeste kliks per nieuwsbrief</div><div class="groot">' + esc(kliksTop.naam) + '</div><div class="uitleg">' + nl(kliksTop.kliks) + ' unieke kliks (' + proc(kliksTop.verzonden ? kliksTop.kliks / kliksTop.verzonden * 100 : 0) + ' van het aantal verzonden)</div></div>';
+    h += '<div class="kaart leeg"><div class="titel">Beste link</div><div class="groot">Volgt</div><div class="uitleg">Welke link het meest werd aangeklikt zit niet in de export. Dat komt met een vaste koppeling met Copernica.</div></div>';
+    h += '</div>';
+
+    h += '<h2>Alle nieuwsbrieven in ' + esc(maandNaam(maand)) + '</h2><div class="scroll"><table><thead><tr><th>Nieuwsbrief</th><th class="l">Doelgroep</th><th>Verzonden aan</th><th>Unieke opens</th><th>Unieke kliks</th><th>Klikratio</th><th>Uitschrijvingen</th><th>Bezoeken</th><th>Aankopen</th><th>Omzet</th></tr></thead><tbody>';
+    gesorteerd.forEach(function (n, i) {
+      h += '<tr' + (i === 0 && !geenGa ? ' class="top"' : "") + '><td>' + esc(n.naam) + '</td><td class="l">' + esc(n.groep) + '</td><td>' + nl(n.verzonden) + '</td><td>' + nl(n.opens) + '</td><td>' + nl(n.kliks) + '</td><td>' +
+        proc(n.verzonden ? n.kliks / n.verzonden * 100 : 0) + '</td><td>' + nl(n.uitschr) + '</td><td>' + (n.sessies == null ? "&ndash;" : nl(n.sessies)) + '</td><td>' + (n.aankopen == null || !heeftTransacties ? "&ndash;" : nl(n.aankopen)) +
+        '</td><td>' + (n.omzet == null ? "&ndash;" : esc(euro(n.omzet))) + '</td></tr>';
+    });
+    h += '</tbody></table></div><p class="intro" style="margin-top:8px">Een streepje betekent: deze nieuwsbrief staat niet in het Analytics-bestand, of dat bestand is nog niet gekozen.</p>';
+    uit.innerHTML = h;
+  }
+})();
+</script>
+</body>
+</html>

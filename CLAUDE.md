@@ -138,3 +138,14 @@ Liever niet verhuizen maar een kopie? Een fork houdt de geschiedenis, maar blijf
 - **Echte koppeling met NextChapter (open):** in haar backoffice staat bij Instellingen, Geavanceerd, Externe apps "niet geactiveerd, neem contact op met NextChapter". Esther heeft NextChapter op 17 december 2026 gemaild (activeren, alleen-lezen sleutel, API-handleiding, serveradres toestaan, automatische export als alternatief). Wacht op hun antwoord; sleutel zet Esther zelf als `KOPPEL_NEXTCHAPTER` in GitHub (nooit in de chat). Backoffice-adres: cms.nextchapter-ecommerce.com. Handmatige export: Rapportages, Orders.
 - Nog niet gebouwd (staan als lege kaarten in het dashboard): bezoekers (Analytics/TritonX), opbrengst advertenties (Google Ads, Meta, TikTok, YouTube), nieuwsbrieven (Copernica), groei volgers per social kanaal. Per systeem eerst een voorbeeldexport nodig.
 - Aan het eind: Esther vertellen dat ze de showroom naar haar eigen organisatie kan verhuizen en wat ze daarvoor nodig heeft (zie Je showroom verhuizen).
+
+### Nieuwsbrief-tool (17 december 2026, nog niet gebouwd)
+
+- Idee: tool `public/tools/nieuwsbriefinzicht/` (onder het bestaande wachtwoord). Toont: beste nieuwsbrief van de maand (Esther kiest zelf waarop: verkopen, kliks, geopend), aantal verkopen uit de nieuwsbrief, beste link waarop is geklikt, aantal uitschrijvingen, meeste kliks per nieuwsbrief.
+- Ritme: elke donderdag een algemene nieuwsbrief; maandag losse nieuwsbrieven voor dames en heren. Naam in Copernica (`TemplateName`) en Google Analytics (`Sessiecampagne`) is hetzelfde: `jjjjmmdd - Algemeen/Dames/Heren`, bijv. `20261203 - Algemeen`. Dat is de sleutel om de bronnen te koppelen.
+- Eerste stap: drie exports die in de browser worden gelezen (voorkeur 1). Esther wil echte gegevens gebruiken, bestanden blijven in Downloads of `prive/`, nooit in de repository.
+  - Copernica: Resultaten, Verzonden mailings, "Resultaten exporteren" (wordt per mail verstuurd), geeft `mailingresults*.csv` (puntkomma, per mailing: Destinations, Impressions, Clicks, Unsubscribes). Bevat 139 regels met datum in de naam over 1 nov t/m 16 dec, meer dan de ~12 per maand: nog uitzoeken waarom (delen, tests?).
+  - Google Analytics: eigen verkenning "Nieuwsbrieven showroom" (Sessiecampagne, Sessiebron, Transacties, Sessies, Totale inkomsten), export als csv. Het standaard-rapport Verkeersacquisitie heeft geen Transacties.
+  - NextChapter-orderexport bevat geen nieuwsbriefnaam, alleen Affiliate; niet nodig voor deze tool.
+- Beste link per nieuwsbrief zit niet in de Copernica-export (alleen een lijst met losse kliks met IP-adressen, per mailing). Later via een koppeling met een leessleutel (`KOPPEL_COPERNICA`); tot dan een lege kaart.
+- Volgende stappen: scherm bouwen; koppeling NextChapter, Copernica, Google Analytics (alleen lezen).
