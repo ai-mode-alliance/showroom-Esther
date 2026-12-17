@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketingdashboard per week · Esther KD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=REM:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zwart: #000; --donker: #221f1f; --wit: #fff; --band: #e6e6e6;
+    --accent: #0f4c5c; --lijn: #d9d9d9; --zacht: #6b6b6b;
+    --goed: #1b6e3a; --slecht: #a62a1f; --licht: #f6f6f6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "REM", sans-serif; font-size: 14px; line-height: 1.6; color: var(--zwart); background: var(--wit); }
+  .band { background: var(--band); text-align: center; padding: 8px 16px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  header { max-width: 1100px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .merk { background: var(--zwart); color: var(--wit); padding: 10px 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  header a.terug { color: var(--zwart); text-decoration: none; text-transform: uppercase; font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 64px; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 8px 0 8px; font-weight: 700; }
+  h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .04em; margin: 36px 0 10px; }
+  .zacht { color: var(--zacht); }
+  .klein { font-size: 12px; }
+  .blok { border: 1px solid var(--lijn); padding: 18px 20px; margin-top: 16px; }
+  .voorbeeldband { display: none; background: #fff3c4; border: 1px solid #e0c35a; padding: 10px 16px; font-weight: 700; margin-top: 16px; }
+  .privacy { background: var(--licht); border-left: 4px solid var(--accent); padding: 12px 16px; margin-top: 16px; }
+  button, select, input[type=file]::file-selector-button {
+    font: inherit; border: 1px solid var(--zwart); background: var(--wit); color: var(--zwart);
+    padding: 8px 16px; cursor: pointer;
+  }
+  button.hoofd, input[type=file]::file-selector-button { background: var(--zwart); color: var(--wit); }
+  button:hover, input[type=file]::file-selector-button:hover { opacity: .85; }
+  select { padding: 8px 10px; max-width: 100%; }
+  .rij { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .melding { margin-top: 10px; padding: 8px 12px; border-left: 4px solid var(--lijn); background: var(--licht); }
+  .melding.fout { border-color: var(--slecht); }
+  .melding.let { border-color: #c98a00; }
+  #dashboard { display: none; }
+  .bediening { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
+  .bediening label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .opvalt { border: 2px solid var(--zwart); padding: 16px 20px; margin-top: 20px; }
+  .opvalt h2 { margin: 0 0 8px; }
+  .opvalt ul { margin: 0; padding: 0; list-style: none; }
+  .opvalt li { padding: 6px 0; border-top: 1px solid var(--lijn); }
+  .opvalt li:first-child { border-top: 0; }
+  .goed { color: var(--goed); font-weight: 700; }
+  .slecht { color: var(--slecht); font-weight: 700; }
+  .kaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; }
+  .kaart { border: 1px solid var(--lijn); padding: 16px 18px; }
+  .kaart.leeg { border-style: dashed; color: var(--zacht); background: var(--licht); }
+  .kaart .titel { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+  .kaart .waarde { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 6px 0 8px; }
+  .kaart .vergelijk { font-size: 12px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--lijn); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr.kies { cursor: pointer; }
+  tr.kies:hover { background: var(--licht); }
+  tr.gekozen { background: #e4eef0; font-weight: 700; }
+  .tabelwrap { overflow-x: auto; }
+  svg { width: 100%; height: auto; display: block; }
+  .legenda { font-size: 12px; margin-top: 6px; }
+  .legenda span.blokje { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; }
+  footer { border-top: 1px solid var(--lijn); padding: 20px; text-align: center; color: var(--zacht); font-size: 12px; }
+  ul.regels { margin: 6px 0 0 18px; padding: 0; }
+  @media (max-width: 600px) { h1 { font-size: 28px; } .kaart .waarde { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="band">Showroom &middot; wat ik bouw met AI</div>
+<header>
+  <a class="merk" href="/">Esther KD</a>
+  <a class="terug" href="/">&larr; Terug naar de showroom</a>
+</header>
+
+<main>
+  <h1>Marketingdashboard per week</h1>
+  <p class="zacht" style="margin:0;max-width:640px">Eén scherm met je belangrijkste webshopcijfers. Kies een week, filter op kanaal en vergelijk met de week ervoor en met dezelfde week vorig jaar.</p>
+
+  <div class="voorbeeldband" id="voorbeeldband">Voorbeeldgegevens, verzonnen</div>
+
+  <div class="privacy"><strong>Je cijfers blijven op je laptop.</strong> Het bestand dat je kiest wordt alleen in deze browser gelezen. Het wordt nergens heen gestuurd en nergens bewaard. Sluit je dit tabblad, dan zijn de cijfers weg.</div>
+
+  <h2>1. Kies je bestanden</h2>
+  <div class="blok">
+    <p style="margin:0 0 8px">Kies één of meer bestellingenexports uit NextChapter (<code>.xlsx</code> of <code>.csv</code>). Voor de vergelijking met vorig jaar kies je ook de export van het jaar ervoor. Bestellingen die in twee bestanden staan, tellen maar één keer.</p>
+    <div class="rij">
+      <input type="file" id="bestanden" accept=".xlsx,.xls,.csv" multiple aria-label="Kies je NextChapter-exports">
+      <button type="button" id="voorbeeld">Probeer met voorbeeldgegevens (verzonnen)</button>
+      <button type="button" id="wis">Alles wissen</button>
+    </div>
+    <div id="meldingen" aria-live="polite"></div>
+  </div>
+
+  <div id="dashboard">
+    <h2>2. Kies je week</h2>
+    <div class="bediening">
+      <label>Week<select id="week"></select></label>
+      <label>Kanaal<select id="kanaal"></select></label>
+      <label>Bedragen<select id="btw"><option value="incl">Inclusief BTW</option><option value="excl">Exclusief BTW</option></select></label>
+    </div>
+    <div id="dekking"></div>
+
+    <div class="opvalt" id="opvalt"></div>
+
+    <h2>Kerncijfers van de gekozen week</h2>
+    <div class="kaarten" id="kaarten"></div>
+
+    <h2>Omzet per week</h2>
+    <div class="blok" style="margin-top:0">
+      <div id="grafiek"></div>
+      <div class="legenda"><span class="blokje" style="background:#0f4c5c"></span>gekozen week &nbsp; <span class="blokje" style="background:#b9b9b9"></span>andere weken &nbsp; <span class="blokje" style="background:#c98a00;border-radius:6px"></span>zelfde week vorig jaar</div>
+    </div>
+
+    <h2>Bestellingen en omzet per kanaal</h2>
+    <p class="zacht klein" style="margin:0">Het kanaal komt uit de kolom Affiliate in NextChapter (bijvoorbeeld handoff, channable, copernica nieuwsbrief, mailchimp, ig). Zonder waarde staat een bestelling onder Overig/direct. Klik op een regel om op dat kanaal te filteren. De opbrengst van je affiliates zie je hier per partij.</p>
+    <div class="tabelwrap" id="kanalen"></div>
+
+    <h2>Zo is gerekend</h2>
+    <div class="blok klein" style="margin-top:0" id="uitleg"></div>
+  </div>
+</main>
+<footer>Showroom van Esther KD &middot; Konijnendijk Mode</footer>
+
+<script src="lib/xlsx.mini.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DAG = 86400000;
+  var UITGESLOTEN = ["wacht op betaling", "geannuleerd", "verwijderd"];
+  var OVERIG = "Overig/direct";
+
+  var orders = new Map();      // ordernummer -> bestelling
+  var bestandenLog = [];       // wat er per bestand gebeurd is
+  var weekMap = new Map();     // maandag (ms) -> bestellingen
+  var dataMin = 0, dataMax = 0;
+  var staat = { week: null, kanaal: "", btw: "incl" };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // ---------- opmaak ----------
+  var euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  var euro2 = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+  var getal = new Intl.NumberFormat("nl-NL", { maximumFractionDigits: 0 });
+  function fmtDag(ms, metJaar) {
+    return new Date(ms).toLocaleDateString("nl-NL", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: metJaar ? "numeric" : undefined });
+  }
+  function pct(p) { return (p > 0 ? "+" : "") + p.toFixed(1).replace(".", ",") + "%"; }
+
+  // ---------- datums en weken ----------
+  function maandag(ms) { var dow = new Date(ms).getUTCDay(); return ms - ((dow + 6) % 7) * DAG; }
+  function isoWeek(ms) {
+    var don = maandag(ms) + 3 * DAG;
+    var jaar = new Date(don).getUTCFullYear();
+    return { jaar: jaar, week: Math.floor((don - Date.UTC(jaar, 0, 1)) / DAG / 7) + 1 };
+  }
+  function maandagVanWeek(jaar, week) { return maandag(Date.UTC(jaar, 0, 4)) + (week - 1) * 7 * DAG; }
+  function zelfdeWeekVorigJaar(start) {
+    var w = isoWeek(start), vj = w.jaar - 1, s = maandagVanWeek(vj, w.week);
+    if (isoWeek(s).jaar !== vj) s = maandagVanWeek(vj, 52);
+    return s;
+  }
+  function weekLabel(start) {
+    var w = isoWeek(start);
+    return "Week " + w.week + " " + w.jaar + " (" + fmtDag(start) + " t/m " + fmtDag(start + 6 * DAG) + ")";
+  }
+  function dekking(start) {
+    var eind = start + 6 * DAG;
+    if (start >= dataMin && eind <= dataMax) return "vol";
+    if (eind < dataMin || start > dataMax) return "geen";
+    return "deels";
+  }
+
+  // ---------- bestanden lezen ----------
+  function getalVan(v) {
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    var s = String(v == null ? "" : v).replace(/[^\d,.\-]/g, "");
+    if (!s) return 0;
+    if (s.indexOf(",") > -1 && s.indexOf(".") > -1) s = s.replace(/\./g, "").replace(",", ".");
+    else if (s.indexOf(",") > -1) s = s.replace(",", ".");
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+  function parseDatum(v) {
+    if (v instanceof Date) return Date.UTC(v.getFullYear(), v.getMonth(), v.getDate());
+    if (typeof v === "number") return (v > 20000 && v < 90000) ? Math.floor(v - 25569) * DAG : null;
+    var s = String(v == null ? "" : v).trim(), m;
+    if ((m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/))) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    return null;
+  }
+  async function leesBestand(file) {
+    var wb;
+    if (/\.csv$/i.test(file.name)) {
+      var tekst = await file.text();
+      var eerste = tekst.split(/\r?\n/)[0] || "";
+      var fs = (eerste.split(";").length >= eerste.split(",").length) ? ";" : ",";
+      wb = XLSX.read(tekst, { type: "string", FS: fs, raw: true });
+    } else {
+      wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+    }
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(ws, { defval: "", raw: true });
+  }
+  function verwerk(rows, naam) {
+    var res = { naam: naam, rijen: rows.length, toegevoegd: 0, uitgesloten: 0, dubbel: 0, onleesbaar: 0, fout: null };
+    if (!rows.length) { res.fout = "Het bestand is leeg."; return res; }
+    var kol = Object.keys(rows[0]);
+    var nodig = ["Ordernummer", "Datum", "Totaal", "Orderstatus"];
+    var mist = nodig.filter(function (k) { return kol.indexOf(k) < 0; });
+    if (mist.length) { res.fout = "Deze kolommen ontbreken: " + mist.join(", ") + ". Is dit wel een bestellingenexport uit NextChapter?"; return res; }
+    rows.forEach(function (r) {
+      var status = String(r["Orderstatus"] || "").trim().toLowerCase();
+      if (UITGESLOTEN.indexOf(status) > -1) { res.uitgesloten++; return; }
+      var dag = parseDatum(r["Datum"]);
+      var nr = String(r["Ordernummer"] == null ? "" : r["Ordernummer"]).trim();
+      if (dag === null || !nr) { res.onleesbaar++; return; }
+      if (orders.has(nr)) { res.dubbel++; return; }
+      var bron = String(r["Affiliate"] || "").trim().toLowerCase();
+      orders.set(nr, { dag: dag, totaal: getalVan(r["Totaal"]), btw: getalVan(r["BTW"]), retour: getalVan(r["Totaal retour"]), bron: bron || OVERIG });
+      res.toegevoegd++;
+    });
+    return res;
+  }
+  async function laadBestanden(files) {
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], res;
+      try { res = verwerk(await leesBestand(f), f.name); }
+      catch (e) { res = { naam: f.name, fout: "Dit bestand kon ik niet lezen. Is het een Excel- of csv-bestand?" }; }
+      bestandenLog.push(res);
+    }
+    na();
+  }
+  function na() {
+    weekMap = new Map();
+    dataMin = Infinity; dataMax = -Infinity;
+    orders.forEach(function (o) {
+      var s = maandag(o.dag);
+      if (!weekMap.has(s)) weekMap.set(s, []);
+      weekMap.get(s).push(o);
+      if (o.dag < dataMin) dataMin = o.dag;
+      if (o.dag > dataMax) dataMax = o.dag;
+    });
+    toonMeldingen();
+    if (!orders.size) { $("dashboard").style.display = "none"; $("voorbeeldband").style.display = "none"; return; }
+    $("dashboard").style.display = "block";
+    var voorbeeld = bestandenLog.some(function (b) { return /^voorbeeld/i.test(b.naam) && !b.fout; });
+    $("voorbeeldband").style.display = voorbeeld ? "block" : "none";
+    vulKeuzes();
+    teken();
+  }
+  function toonMeldingen() {
+    var h = "";
+    bestandenLog.forEach(function (b) {
+      if (b.fout) { h += '<div class="melding fout"><strong>' + esc(b.naam) + ":</strong> " + esc(b.fout) + "</div>"; return; }
+      var tekst = getal.format(b.toegevoegd) + " bestellingen meegeteld";
+      var rest = [];
+      if (b.uitgesloten) rest.push(getal.format(b.uitgesloten) + " buiten beschouwing (wacht op betaling, geannuleerd of verwijderd)");
+      if (b.dubbel) rest.push(getal.format(b.dubbel) + " stonden al in een ander bestand");
+      if (b.onleesbaar) rest.push(getal.format(b.onleesbaar) + " zonder bruikbare datum of ordernummer overgeslagen");
+      var cls = "melding";
+      if (b.rijen > 0 && b.toegevoegd === 0 && b.dubbel === 0) { cls += " let"; rest.push("LET OP: er is niets uit dit bestand meegeteld. Is er een filter op orderstatus gebruikt bij het exporteren?"); }
+      h += '<div class="' + cls + '"><strong>' + esc(b.naam) + ":</strong> " + tekst + (rest.length ? " &middot; " + rest.map(esc).join(" &middot; ") : "") + "</div>";
+    });
+    $("meldingen").innerHTML = h;
+  }
+
+  // ---------- rekenen ----------
+  function bedrag(o) { return staat.btw === "incl" ? o.totaal : o.totaal - o.btw; }
+  function som(lijst, kanaal) {
+    var omzet = 0, aantal = 0;
+    lijst.forEach(function (o) { if (kanaal && o.bron !== kanaal) return; omzet += bedrag(o); aantal++; });
+    return { omzet: omzet, aantal: aantal, gem: aantal ? omzet / aantal : 0 };
+  }
+  function weekSom(start, kanaal) { return som(weekMap.get(start) || [], kanaal); }
+  function periodeSom(a, b, kanaal) {
+    var omzet = 0, aantal = 0;
+    orders.forEach(function (o) { if (o.dag < a || o.dag > b) return; if (kanaal && o.bron !== kanaal) return; omzet += bedrag(o); aantal++; });
+    return { omzet: omzet, aantal: aantal };
+  }
+  function verschil(nu, voor) { return voor > 0 ? (nu - voor) / voor * 100 : null; }
+
+  // ---------- keuzes ----------
+  function vulKeuzes() {
+    var wkSel = $("week"), start0 = maandag(dataMin), start1 = maandag(dataMax), opties = "";
+    var standaard = null;
+    for (var s = start1; s >= start0; s -= 7 * DAG) {
+      var d = dekking(s);
+      if (standaard === null && d === "vol") standaard = s;
+      opties += '<option value="' + s + '">' + esc(weekLabel(s)) + (d === "vol" ? "" : " – onvolledig") + "</option>";
+    }
+    if (standaard === null) standaard = start1;
+    if (staat.week === null || staat.week < start0 || staat.week > start1) staat.week = standaard;
+    wkSel.innerHTML = opties; wkSel.value = String(staat.week);
+
+    var totalen = {};
+    orders.forEach(function (o) { totalen[o.bron] = (totalen[o.bron] || 0) + 1; });
+    var namen = Object.keys(totalen).sort(function (a, b) { return totalen[b] - totalen[a]; });
+    var k = '<option value="">Alle kanalen</option>';
+    namen.forEach(function (n) { k += '<option value="' + esc(n) + '">' + esc(n) + "</option>"; });
+    $("kanaal").innerHTML = k;
+    if (staat.kanaal && namen.indexOf(staat.kanaal) < 0) staat.kanaal = "";
+    $("kanaal").value = staat.kanaal;
+  }
+
+  // ---------- tekenen ----------
+  function deltaRegel(label, nu, voor, ok, fmt) {
+    if (!ok) return '<div class="vergelijk zacht">' + label + ": geen volledige gegevens</div>";
+    var p = verschil(nu, voor);
+    if (p === null) return '<div class="vergelijk zacht">' + label + ": " + (nu > 0 ? "nieuw (toen " + fmt(0) + ")" : "–") + "</div>";
+    var klasse = Math.abs(p) < 0.05 ? "" : (p > 0 ? "goed" : "slecht");
+    var pijl = Math.abs(p) < 0.05 ? "=" : (p > 0 ? "▲" : "▼");
+    return '<div class="vergelijk">' + label + ': <span class="' + klasse + '">' + pijl + " " + pct(p) + "</span> <span class=\"zacht\">(" + fmt(voor) + ")</span></div>";
+  }
+  function kaart(titel, waarde, extra) { return '<div class="kaart"><div class="titel">' + titel + '</div><div class="waarde">' + waarde + "</div>" + extra + "</div>"; }
+  function leegKaart(titel, tekst) { return '<div class="kaart leeg"><div class="titel">' + titel + '</div><div class="waarde" style="font-size:18px">Nog geen bestand</div><div class="vergelijk">' + tekst + "</div></div>"; }
+
+  function teken() {
+    var s = staat.week, kan = staat.kanaal;
+    var vw = s - 7 * DAG, vj = zelfdeWeekVorigJaar(s);
+    var dS = dekking(s), dVw = dekking(vw), dVj = dekking(vj);
+    var nu = weekSom(s, kan), vwS = weekSom(vw, kan), vjS = weekSom(vj, kan);
+    var okVw = dVw === "vol", okVj = dVj === "vol";
+
+    // dekking
+    var d = '<p class="zacht klein" style="margin:10px 0 0">Gegevens lopen van ' + fmtDag(dataMin, true) + " t/m " + fmtDag(dataMax, true) + " &middot; " + getal.format(orders.size) + " bestellingen meegeteld.";
+    if (dS !== "vol") d += ' <strong style="color:#a05a00">Let op: deze week is niet volledig in je bestanden, de cijfers zijn dus te laag.</strong>';
+    d += "</p>";
+    $("dekking").innerHTML = d;
+
+    // kerncijfers
+    var jaar = isoWeek(s).jaar, eind = s + 6 * DAG;
+    var vjEind = zelfdeWeekVorigJaar(s) + 6 * DAG;
+    var jaarBegin = Date.UTC(jaar, 0, 1), vjBegin = Date.UTC(jaar - 1, 0, 1);
+    var ytd = periodeSom(jaarBegin, eind, kan);
+    var ytdVj = periodeSom(vjBegin, vjEind, kan);
+    var okYtd = dataMin <= vjBegin && dataMax >= vjEind;
+    var okYtdNu = dataMin <= jaarBegin;
+    var k = "";
+    k += kaart("Omzet van de week", euro.format(nu.omzet),
+      deltaRegel("t.o.v. week ervoor", nu.omzet, vwS.omzet, okVw, euro.format) +
+      deltaRegel("t.o.v. zelfde week vorig jaar", nu.omzet, vjS.omzet, okVj, euro.format));
+    k += kaart("Aantal bestellingen", getal.format(nu.aantal),
+      deltaRegel("t.o.v. week ervoor", nu.aantal, vwS.aantal, okVw, getal.format) +
+      deltaRegel("t.o.v. zelfde week vorig jaar", nu.aantal, vjS.aantal, okVj, getal.format));
+    k += kaart("Gemiddeld orderbedrag", euro2.format(nu.gem),
+      deltaRegel("t.o.v. week ervoor", nu.gem, vwS.gem, okVw, euro2.format) +
+      deltaRegel("t.o.v. zelfde week vorig jaar", nu.gem, vjS.gem, okVj, euro2.format));
+    k += kaart("Omzet dit jaar (t/m " + fmtDag(eind) + ")", euro.format(ytd.omzet),
+      (okYtdNu ? "" : '<div class="vergelijk zacht">Je gegevens beginnen pas op ' + fmtDag(dataMin, true) + ".</div>") +
+      deltaRegel("t.o.v. zelfde periode vorig jaar", ytd.omzet, ytdVj.omzet, okYtd && okYtdNu, euro.format));
+    k += leegKaart("Bezoekers online", "Komt zodra je een export van Analytics of TritonX kiest.");
+    k += leegKaart("Opbrengst advertenties", "Komt zodra je exports van Google Ads, Meta, TikTok en YouTube kiest.");
+    k += leegKaart("Groei volgers per social kanaal", "Komt zodra je exports van Instagram, Facebook, TikTok, Pinterest en LinkedIn kiest.");
+    $("kaarten").innerHTML = k;
+
+    // wat opvalt
+    opvalt(s, vw, vj, dS, dVw, dVj, nu, vwS, vjS, kan);
+
+    // grafiek
+    var lijst = [];
+    for (var i = 25; i >= 0; i--) {
+      var st = s - i * 7 * DAG, vjs = zelfdeWeekVorigJaar(st);
+      lijst.push({ start: st, omzet: weekSom(st, kan).omzet, ok: dekking(st) === "vol", vj: dekking(vjs) === "vol" ? weekSom(vjs, kan).omzet : null });
+    }
+    $("grafiek").innerHTML = grafiek(lijst, s);
+
+    // kanalen
+    kanaalTabel(s, vw, vj, okVw, okVj);
+
+    // uitleg
+    $("uitleg").innerHTML =
+      "<strong>Wat telt mee:</strong> alle bestellingen behalve de status Wacht op betaling, Geannuleerd en Verwijderd. Retour, Retour (gedeeltelijk), Refund en Wacht op verzending tellen wel mee. Retouren worden niet van de omzet afgetrokken, die werk je in een ander document bij." +
+      '<ul class="regels"><li>Omzet is het bedrag in de kolom Totaal van NextChapter' + (staat.btw === "incl" ? " (inclusief BTW)" : ", min de BTW") + ".</li>" +
+      "<li>Een week loopt van maandag t/m zondag (ISO-weken). Dezelfde week vorig jaar is hetzelfde weeknummer een jaar eerder.</li>" +
+      "<li>Wat opvalt: een verschil van meer dan 10% met de week ervoor. Kleine aantallen (minder dan 5 bestellingen) negeer ik, anders valt ruis op.</li></ul>";
+  }
+
+  function opvalt(s, vw, vj, dS, dVw, dVj, nu, vwS, vjS, kan) {
+    var items = [];
+    function voeg(naam, nuV, voorV, aantalNu, aantalVoor, fmt, wat) {
+      if (Math.max(aantalNu, aantalVoor) < 5) return;
+      var p = verschil(nuV, voorV);
+      if (p === null) { if (nuV > 0 && aantalNu >= 5) items.push({ sterkte: 1000, goed: true, tekst: naam + ": nieuw, " + fmt(nuV) + " deze week en niets in de week ervoor." }); return; }
+      if (Math.abs(p) <= 10) return;
+      items.push({ sterkte: Math.abs(p), goed: p > 0, tekst: naam + " is " + Math.abs(p).toFixed(0).replace(".", ",") + "% " + (p > 0 ? "hoger" : "lager") + " dan in de week ervoor (" + fmt(nuV) + " tegen " + fmt(voorV) + ")." });
+    }
+    var wat = kan ? "Omzet via " + kan : "Omzet";
+    if (dVw === "vol") {
+      voeg(wat, nu.omzet, vwS.omzet, nu.aantal, vwS.aantal, euro.format);
+      voeg("Aantal bestellingen" + (kan ? " via " + kan : ""), nu.aantal, vwS.aantal, nu.aantal, vwS.aantal, getal.format);
+      voeg("Gemiddeld orderbedrag" + (kan ? " via " + kan : ""), nu.gem, vwS.gem, nu.aantal, vwS.aantal, euro2.format);
+      if (!kan) {
+        var a = perKanaal(s), b = perKanaal(vw);
+        Object.keys(a).forEach(function (n) {
+          var bb = b[n] || { omzet: 0, aantal: 0 };
+          voeg("Omzet via " + n, a[n].omzet, bb.omzet, a[n].aantal, bb.aantal, euro.format);
+        });
+        Object.keys(b).forEach(function (n) {
+          if (a[n]) return;
+          voeg("Omzet via " + n, 0, b[n].omzet, 0, b[n].aantal, euro.format);
+        });
+      }
+    }
+    if (dVj === "vol" && dS === "vol" && vjS.omzet > 0) {
+      var p = verschil(nu.omzet, vjS.omzet);
+      if (p !== null && Math.abs(p) > 10 && Math.max(nu.aantal, vjS.aantal) >= 5)
+        items.push({ sterkte: Math.abs(p) / 2, goed: p > 0, tekst: "Omzet" + (kan ? " via " + kan : "") + " is " + Math.abs(p).toFixed(0) + "% " + (p > 0 ? "hoger" : "lager") + " dan dezelfde week vorig jaar (" + euro.format(nu.omzet) + " tegen " + euro.format(vjS.omzet) + ")." });
+    }
+    items.sort(function (x, y) { return y.sterkte - x.sterkte; });
+    var h = "<h2>Wat opvalt in deze week</h2>";
+    if (dS !== "vol") h += '<p style="margin:0 0 8px"><strong style="color:#a05a00">Let op:</strong> deze week is niet volledig in je bestanden. Kies een volledige week voor betrouwbare conclusies.</p>';
+    if (dVw !== "vol") h += '<p class="zacht" style="margin:0">Voor de week ervoor heb ik geen volledige gegevens, dus ik kan niet vergelijken.</p>';
+    else if (!items.length) h += '<p style="margin:0">Niets bijzonders: alles ligt binnen 10% van de week ervoor.</p>';
+    else h += "<ul>" + items.slice(0, 7).map(function (i) { return "<li><span class=\"" + (i.goed ? "goed" : "slecht") + '">' + (i.goed ? "▲ Goed" : "▼ Let op") + "</span> " + esc(i.tekst) + "</li>"; }).join("") + "</ul>";
+    $("opvalt").innerHTML = h;
+  }
+  function perKanaal(start) {
+    var r = {};
+    (weekMap.get(start) || []).forEach(function (o) { var x = r[o.bron] || (r[o.bron] = { omzet: 0, aantal: 0 }); x.omzet += bedrag(o); x.aantal++; });
+    return r;
+  }
+
+  function kanaalTabel(s, vw, vj, okVw, okVj) {
+    var a = perKanaal(s), b = perKanaal(vw), c = perKanaal(zelfdeWeekVorigJaar(s));
+    var namen = {};
+    [a, b, c].forEach(function (x) { Object.keys(x).forEach(function (n) { namen[n] = 1; }); });
+    var lijst = Object.keys(namen).sort(function (x, y) { return ((a[y] || {}).omzet || 0) - ((a[x] || {}).omzet || 0); });
+    var totaal = 0; Object.keys(a).forEach(function (n) { totaal += a[n].omzet; });
+    function cel(nuV, voorV, ok) {
+      if (!ok) return '<td class="zacht">n.v.t.</td>';
+      var p = verschil(nuV, voorV);
+      if (p === null) return '<td class="zacht">' + (nuV > 0 ? "nieuw" : "–") + "</td>";
+      return '<td><span class="' + (Math.abs(p) < 0.05 ? "" : (p > 0 ? "goed" : "slecht")) + '">' + (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + pct(p) + "</span></td>";
+    }
+    var h = '<table><thead><tr><th>Kanaal</th><th>Bestellingen</th><th>Omzet</th><th>Aandeel</th><th>t.o.v. week ervoor</th><th>t.o.v. vorig jaar</th></tr></thead><tbody>';
+    lijst.forEach(function (n) {
+      var x = a[n] || { omzet: 0, aantal: 0 }, y = b[n] || { omzet: 0 }, z = c[n] || { omzet: 0 };
+      h += '<tr class="kies' + (staat.kanaal === n ? " gekozen" : "") + '" data-kanaal="' + esc(n) + '" tabindex="0"><td>' + esc(n) + "</td><td>" + getal.format(x.aantal) + "</td><td>" + euro.format(x.omzet) + "</td><td>" + (totaal ? (x.omzet / totaal * 100).toFixed(0) + "%" : "–") + "</td>" + cel(x.omzet, y.omzet, okVw) + cel(x.omzet, z.omzet, okVj) + "</tr>";
+    });
+    h += "</tbody></table>";
+    $("kanalen").innerHTML = lijst.length ? h : '<p class="zacht">Geen bestellingen in deze week.</p>';
+  }
+
+  function grafiek(lijst, gekozen) {
+    var W = 900, H = 260, L = 56, R = 10, T = 14, B = 34;
+    var max = 1;
+    lijst.forEach(function (x) { max = Math.max(max, x.omzet, x.vj || 0); });
+    var macht = Math.pow(10, Math.floor(Math.log10(max)));
+    max = Math.ceil(max / macht * 2) / 2 * macht;
+    var bw = (W - L - R) / lijst.length;
+    function y(v) { return T + (H - T - B) * (1 - v / max); }
+    function kort(v) { return v >= 1000 ? "€" + Math.round(v / 1000) + "k" : "€" + Math.round(v); }
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Omzet per week, laatste 26 weken">';
+    [0, 0.5, 1].forEach(function (f) {
+      var yy = y(max * f);
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e3e3e3"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#6b6b6b">' + kort(max * f) + "</text>";
+    });
+    lijst.forEach(function (x, i) {
+      var bx = L + i * bw + bw * 0.15, w = bw * 0.7, top = y(x.omzet), isG = x.start === gekozen;
+      svg += '<rect x="' + bx.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (H - B - top).toFixed(1) + '" fill="' + (isG ? "#0f4c5c" : "#b9b9b9") + '" opacity="' + (x.ok ? 1 : 0.4) + '"><title>' + esc(weekLabel(x.start)) + ": " + euro.format(x.omzet) + (x.ok ? "" : " (onvolledig)") + "</title></rect>";
+      if (i % 2 === (lijst.length - 1) % 2) svg += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="11" fill="#6b6b6b">' + isoWeek(x.start).week + "</text>";
+    });
+    var seg = [];
+    lijst.forEach(function (x, i) {
+      if (x.vj === null) { if (seg.length) { svg += lijn(seg); seg = []; } return; }
+      seg.push([L + i * bw + bw / 2, y(x.vj), x]);
+    });
+    if (seg.length) svg += lijn(seg);
+    function lijn(p) {
+      var o = '<polyline fill="none" stroke="#c98a00" stroke-width="2" points="' + p.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '"/>';
+      p.forEach(function (q) { o += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3" fill="#c98a00"><title>Zelfde week vorig jaar: ' + euro.format(q[2].vj) + "</title></circle>"; });
+      return o;
+    }
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="11" fill="#6b6b6b">weeknummer</text></svg>';
+    return svg;
+  }
+
+  // ---------- knoppen ----------
+  $("bestanden").addEventListener("change", function (e) { var f = Array.prototype.slice.call(e.target.files); e.target.value = ""; if (f.length) laadBestanden(f); });
+  $("voorbeeld").addEventListener("click", async function () {
+    try {
+      var r = await fetch("VOORBEELDGEGEVENS-verzonnen-orders.csv");
+      if (!r.ok) throw new Error("status " + r.status);
+      var blob = await r.blob();
+      var f = new File([blob], "VOORBEELDGEGEVENS-verzonnen-orders.csv", { type: "text/csv" });
+      laadBestanden([f]);
+    } catch (e) {
+      bestandenLog.push({ naam: "Voorbeeldgegevens", fout: "Kon het voorbeeldbestand niet ophalen." });
+      toonMeldingen();
+    }
+  });
+  $("wis").addEventListener("click", function () { orders = new Map(); bestandenLog = []; staat.week = null; staat.kanaal = ""; na(); });
+  $("week").addEventListener("change", function (e) { staat.week = +e.target.value; teken(); });
+  $("kanaal").addEventListener("change", function (e) { staat.kanaal = e.target.value; teken(); });
+  $("btw").addEventListener("change", function (e) { staat.btw = e.target.value; teken(); });
+  function kiesKanaalRij(e) {
+    var tr = e.target.closest("tr.kies"); if (!tr) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    var n = tr.getAttribute("data-kanaal");
+    staat.kanaal = (staat.kanaal === n) ? "" : n;
+    $("kanaal").value = staat.kanaal; teken();
+  }
+  $("kanalen").addEventListener("click", kiesKanaalRij);
+  $("kanalen").addEventListener("keydown", kiesKanaalRij);
+})();
+</script>
+</body>
+</html>

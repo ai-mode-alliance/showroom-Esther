@@ -87,6 +87,8 @@
     flex-direction: column;
     justify-content: space-between;
   }
+  a.tool { color: inherit; text-decoration: none; }
+  a.tool:hover { border-color: var(--zwart); }
   .tool .naam { font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; }
   .tool .status {
     align-self: flex-start;
@@ -122,9 +124,9 @@
     </section>
 
     <section id="tools">
-      <h2>Mijn tools <span class="aantal">(nog geen tools)</span></h2>
+      <h2>Mijn tools <span class="aantal">(1 tool)</span></h2>
       <div class="tools">
-        <div class="tool"><span class="naam">Tool 1</span><span class="status">Volgt</span></div>
+        <a class="tool" href="/tools/marketingdashboard/"><span class="naam">Marketingdashboard per week</span><span class="status">Open (met wachtwoord)</span></a>
         <div class="tool"><span class="naam">Tool 2</span><span class="status">Volgt</span></div>
         <div class="tool"><span class="naam">Tool 3</span><span class="status">Volgt</span></div>
       </div>
