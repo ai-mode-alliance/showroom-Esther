@@ -88,6 +88,15 @@
   <h2>1. Kies je bestanden</h2>
   <div class="blok">
     <p style="margin:0 0 8px">Kies één of meer bestellingenexports uit NextChapter (<code>.xlsx</code> of <code>.csv</code>). Voor de vergelijking met vorig jaar kies je ook de export van het jaar ervoor. Bestellingen die in twee bestanden staan, tellen maar één keer.</p>
+    <div id="mapblok" style="display:none;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--lijn)">
+      <p style="margin:0 0 8px"><strong>Liever niet elke keer kiezen?</strong> Koppel één keer een map op je laptop waar je je NextChapter-exports in zet. Daarna leest het dashboard zelf alle bestanden in die map die met <code>export_orders</code> beginnen. De map zelf gaat nergens heen: de browser onthoudt alleen welke map het is, niet wat erin staat.</p>
+      <div class="rij" style="margin-top:0">
+        <button type="button" class="hoofd" id="laadmap" style="display:none">Laad cijfers uit gekoppelde map</button>
+        <button type="button" id="koppelmap">Map koppelen</button>
+        <button type="button" id="ontkoppelmap" style="display:none">Map loskoppelen</button>
+        <span class="zacht klein" id="maptekst"></span>
+      </div>
+    </div>
     <div class="rij">
       <input type="file" id="bestanden" accept=".xlsx,.xls,.csv" multiple aria-label="Kies je NextChapter-exports">
       <button type="button" id="voorbeeld">Probeer met voorbeeldgegevens (verzonnen)</button>
@@ -135,6 +144,7 @@
   var OVERIG = "Overig/direct";
 
   var orders = new Map();      // ordernummer -> bestelling
+  var gezien = new Set();      // alle ordernummers die al in een (nieuwer) bestand zaten, ook de uitgesloten
   var bestandenLog = [];       // wat er per bestand gebeurd is
   var weekMap = new Map();     // maandag (ms) -> bestellingen
   var dataMin = 0, dataMax = 0;
@@ -216,11 +226,13 @@
     if (mist.length) { res.fout = "Deze kolommen ontbreken: " + mist.join(", ") + ". Is dit wel een bestellingenexport uit NextChapter?"; return res; }
     rows.forEach(function (r) {
       var status = String(r["Orderstatus"] || "").trim().toLowerCase();
+      var nr = String(r["Ordernummer"] == null ? "" : r["Ordernummer"]).trim();
+      if (!nr) { res.onleesbaar++; return; }
+      if (gezien.has(nr)) { res.dubbel++; return; }
+      gezien.add(nr);
       if (UITGESLOTEN.indexOf(status) > -1) { res.uitgesloten++; return; }
       var dag = parseDatum(r["Datum"]);
-      var nr = String(r["Ordernummer"] == null ? "" : r["Ordernummer"]).trim();
-      if (dag === null || !nr) { res.onleesbaar++; return; }
-      if (orders.has(nr)) { res.dubbel++; return; }
+      if (dag === null) { res.onleesbaar++; return; }
       var bron = String(r["Affiliate"] || "").trim().toLowerCase();
       orders.set(nr, { dag: dag, totaal: getalVan(r["Totaal"]), btw: getalVan(r["BTW"]), retour: getalVan(r["Totaal retour"]), bron: bron || OVERIG });
       res.toegevoegd++;
@@ -228,6 +240,8 @@
     return res;
   }
   async function laadBestanden(files) {
+    // nieuwste bestand eerst: bij dubbele bestellingen telt de nieuwste status
+    files = files.slice().sort(function (a, b) { return (b.lastModified || 0) - (a.lastModified || 0); });
     for (var i = 0; i < files.length; i++) {
       var f = files[i], res;
       try { res = verwerk(await leesBestand(f), f.name); }
@@ -495,7 +509,78 @@
       toonMeldingen();
     }
   });
-  $("wis").addEventListener("click", function () { orders = new Map(); bestandenLog = []; staat.week = null; staat.kanaal = ""; na(); });
+  $("wis").addEventListener("click", function () { orders = new Map(); gezien = new Set(); bestandenLog = []; staat.week = null; staat.kanaal = ""; na(); });
+
+  // ---------- gekoppelde map (alleen Chrome/Edge) ----------
+  // De browser bewaart alleen de verwijzing naar de map, niet de inhoud.
+  var mapHandle = null;
+  function idb() {
+    return new Promise(function (ok, fout) {
+      var r = indexedDB.open("showroom-dashboard", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { fout(r.error); };
+    });
+  }
+  async function kv(actie, waarde) {
+    var db = await idb();
+    return new Promise(function (ok, fout) {
+      var t = db.transaction("kv", actie === "get" ? "readonly" : "readwrite"), s = t.objectStore("kv"), q;
+      if (actie === "get") q = s.get("map"); else if (actie === "put") q = s.put(waarde, "map"); else q = s.delete("map");
+      t.oncomplete = function () { ok(q.result); };
+      t.onerror = function () { fout(t.error); };
+    });
+  }
+  function toonMapKnoppen() {
+    $("laadmap").style.display = mapHandle ? "" : "none";
+    $("ontkoppelmap").style.display = mapHandle ? "" : "none";
+    $("koppelmap").textContent = mapHandle ? "Andere map koppelen" : "Map koppelen";
+    $("maptekst").textContent = mapHandle ? "Gekoppelde map: " + mapHandle.name : "";
+  }
+  async function laadUitMap(interactief) {
+    if (!mapHandle) return false;
+    var recht = await mapHandle.queryPermission({ mode: "read" });
+    if (recht !== "granted") {
+      if (!interactief) return false;
+      recht = await mapHandle.requestPermission({ mode: "read" });
+      if (recht !== "granted") return false;
+    }
+    var files = [];
+    for await (var item of mapHandle.entries()) {
+      var naam = item[0], h = item[1];
+      if (h.kind === "file" && /order/i.test(naam) && /\.(xlsx|xls|csv)$/i.test(naam) && naam.indexOf("~$") !== 0) files.push(await h.getFile());
+    }
+    orders = new Map(); gezien = new Set(); bestandenLog = [];
+    if (!files.length) {
+      bestandenLog.push({ naam: mapHandle.name, fout: "In deze map staan geen bestanden met 'order' in de naam (.xlsx of .csv)." });
+      na(); return true;
+    }
+    await laadBestanden(files);
+    return true;
+  }
+  if (window.showDirectoryPicker && window.indexedDB) {
+    $("mapblok").style.display = "block";
+    kv("get").then(async function (h) {
+      if (!h) return;
+      mapHandle = h; toonMapKnoppen();
+      try { await laadUitMap(false); } catch (e) { /* map niet meer beschikbaar: knop blijft staan */ }
+    }).catch(function () { /* geen opslag beschikbaar */ });
+    $("koppelmap").addEventListener("click", async function () {
+      try {
+        var h = await window.showDirectoryPicker({ id: "dashboard-exports", mode: "read" });
+        mapHandle = h; await kv("put", h); toonMapKnoppen(); await laadUitMap(true);
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        bestandenLog.push({ naam: "Map koppelen", fout: "Die map kon niet worden gekoppeld. Kies een gewone map (niet je hele Downloads-map): maak bijvoorbeeld een map Dashboard-exports." });
+        toonMeldingen();
+      }
+    });
+    $("laadmap").addEventListener("click", async function () {
+      try { if (!(await laadUitMap(true))) { bestandenLog.push({ naam: "Gekoppelde map", fout: "Geen toestemming om de map te lezen. Klik op Toestaan als Chrome erom vraagt." }); toonMeldingen(); } }
+      catch (e) { bestandenLog.push({ naam: "Gekoppelde map", fout: "De map is niet meer te vinden. Koppel hem opnieuw." }); toonMeldingen(); }
+    });
+    $("ontkoppelmap").addEventListener("click", async function () { mapHandle = null; await kv("del"); toonMapKnoppen(); });
+  }
   $("week").addEventListener("change", function (e) { staat.week = +e.target.value; teken(); });
   $("kanaal").addEventListener("change", function (e) { staat.kanaal = e.target.value; teken(); });
   $("btw").addEventListener("change", function (e) { staat.btw = e.target.value; teken(); });
