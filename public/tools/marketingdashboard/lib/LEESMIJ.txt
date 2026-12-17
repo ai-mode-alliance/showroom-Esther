@@ -1,0 +1,4 @@
+SheetJS (xlsx.mini.min.js) versie 0.20.3, Apache-2.0-licentie.
+Bron: https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js
+SHA-256: 0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939
+Wordt alleen gebruikt om een gekozen Excel-bestand in de browser te lezen.
